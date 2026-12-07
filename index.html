@@ -57,6 +57,7 @@ tr:hover td{background:var(--soft)}
 .tag.e{background:var(--acc);color:#fff}
 .code{font:500 14px 'Archivo Narrow',sans-serif;white-space:nowrap;letter-spacing:.01em}
 .gl{font-size:13px;color:var(--acc);font-weight:600;text-decoration:none;display:inline-block;padding:4px 0}.gl:hover{text-decoration:underline}
+.pane h2 .es{display:inline;font-size:18px;font-weight:500;color:var(--mut);margin-left:10px}.pane h2 .es::before{content:"· "}
 .alias{font-size:14px;color:var(--field);font-weight:600;margin-top:2px;line-height:1.3}.alias::before{content:"↳ "}
 .iv{display:block;font-size:12px;color:var(--mut)}
 .pr{white-space:nowrap;font-variant-numeric:tabular-nums}
@@ -100,6 +101,7 @@ textarea.fi{min-height:170px;resize:vertical;line-height:1.5}
 .st{font-size:12px;padding:2px 8px;border-radius:99px;white-space:nowrap}
 .st.on{background:var(--field);color:#fff}.st.off{background:var(--soft);color:var(--mut)}
 .cands{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.cands>p{grid-column:1/-1}
 .cand{border:2px solid var(--line);border-radius:12px;background:#fff;padding:0;overflow:hidden;cursor:pointer;display:grid;text-align:left;color:#14201c}
 .cand img{width:100%;aspect-ratio:1;object-fit:contain;background:#fff}
 .cand span{font-size:12px;padding:4px 6px;line-height:1.25;color:#5b6b66;overflow-wrap:anywhere}
@@ -336,6 +338,7 @@ const money=v=>enPesos()?ars(v*TC()):usd(v);
 const idOf=c=>String(c).trim().replace(/[^A-Za-z0-9_.~:@+-]/g,'_').replace(/^\.{1,2}$/,'_');
 const parseNum=s=>{s=String(s).trim().replace(/usd/i,'').trim();if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');const n=parseFloat(s);return isFinite(n)?Math.round(n*100)/100:null};
 const PER=60;
+let ES={};
 let BASE=[],EDITS={},CONF={pct:10,iva:21},items=[],view=[],page=0,cat='',editMode=false,openId=null;
 let sb=null,assets=null,sample=null,logged=false,me=null,session=null,hayAdmin=true,canFav=false,favMode=false,FAVS={},FAV_SHARED=false,presMode=false,PRES=[],cur=null,PREF={valor_hora:0,moneda_hora:'ARS'};
 const CFG=window.REPUESTOS_CONFIG||{};
@@ -350,7 +353,7 @@ function merge(){
   const out=[];
   BASE.forEach((b,i)=>{const e=EDITS[b.id];if(e&&e.deleted)return;out.push(Object.assign({i},b,e?{alias:(e.d&&e.d!==b.d)?e.d:null,p:e.p??b.p,img:e.img,imgFuente:e.imgFuente,info:e.info,por:e.por,t:e.t,edited:!!(e.d!=null||e.p!=null)}:{}))});
   Object.values(EDITS).filter(e=>e.added&&!e.deleted).forEach(e=>out.push({i:1e6+(e.t||0),id:e.id,c:e.c,d:e.d||'',p:e.p||0,img:e.img,info:e.info,added:true}));
-  out.forEach(x=>{x.k=catOf(x.d,x.c);x.ms=modelsOf(x.d);x.s=(x.c+' '+x.d+' '+(x.alias||'')).toLowerCase()});
+  out.forEach(x=>{x.k=catOf(x.d,x.c);x.ms=modelsOf(x.d);x.es=ES[x.c]||'';x.s=(x.c+' '+x.d+' '+(x.alias||'')+' '+x.es).toLowerCase()});
   items=out;
 }
 const fin=p=>Math.round(p*(1+(+CONF.pct||0)/100)*100)/100;
@@ -424,7 +427,7 @@ function drawPane(){
   const g=gimg(x.c);
   $('#pane').innerHTML=`<button class="x" id="pClose" aria-label="Cerrar">×</button>
   <span class="tag">${esc(CAT_BY[x.k].n)}</span> ${x.ms.map(m=>`<span class="tag m">${esc(m)}</span>`).join(' ')}
-  <h2 id="dName">${esc(x.d)}</h2>${x.alias?`<div class="alias" style="font-size:17px">${esc(x.alias)}</div>`:''}${cur?`<button class="btn pri" id="pPres" style="margin:6px 6px 6px 0">+ Agregar al presupuesto${cur.cliente?' de '+esc(cur.cliente):''}</button>`:''}${canFav?`<button class="btn" id="pFav" style="margin:6px 0">${FAVS[x.id]?'★ En favoritos · quitar':'☆ Agregar a favoritos'}</button>`:''}<div class="code">${esc(x.c)}</div>
+  <h2 id="dName">${esc(x.d)}${x.es?`<span class="es" lang="es">${esc(x.es)}</span>`:''}</h2>${x.alias?`<div class="alias" style="font-size:17px">${esc(x.alias)}</div>`:''}${cur?`<button class="btn pri" id="pPres" style="margin:6px 6px 6px 0">+ Agregar al presupuesto${cur.cliente?' de '+esc(cur.cliente):''}</button>`:''}${canFav?`<button class="btn" id="pFav" style="margin:6px 0">${FAVS[x.id]?'★ En favoritos · quitar':'☆ Agregar a favoritos'}</button>`:''}<div class="code">${esc(x.c)}</div>
   <div class="big" id="drop">${x.img&&imgUrl(x.img)?`<img src="${esc(imgUrl(x.img))}" alt="${esc(x.d)}" referrerpolicy="no-referrer">`:`<svg><use href="#i-${x.k}"/></svg><div class="hint">Sin foto todavía · ilustración del rubro</div>`}</div>
   ${x.imgFuente?`<p class="note">Foto tomada de <a href="${esc(/^https:\/\//.test(x.imgFuente)?x.imgFuente:'#')}" target="_blank" rel="noopener">${esc((x.imgFuente.match(/^https:\/\/([^/]+)/)||[])[1]||'la tienda')}</a></p>`:''}
   <h3 style="margin:16px 0 6px">Fotos encontradas por código</h3>
@@ -635,6 +638,7 @@ let tt,tcb;function toast(m,btn,cb){$('#tMsg').textContent=m;const b=$('#tBtn');
 $('#tBtn').addEventListener('click',()=>{if(tcb)tcb();$('#toast').classList.remove('show')});
 
 /* ---------- arranque ---------- */
+fetch('es.json').then(r=>r.ok?r.json():{}).catch(()=>({})).then(m=>{ES=m||{};if(BASE.length)full()});
 fetch('data.json').then(r=>r.json()).then(rows=>{
   BASE=rows.map(r=>({id:idOf(r.c),c:r.c,d:r.d,p:r.p}));
   $('#sub').textContent=`Vigente desde el 18/11/2026 hasta nuevo aviso · ${BASE.length.toLocaleString('es-AR')} productos · precios finales + IVA`;

@@ -19,6 +19,7 @@ Lista web con los 2.175 repuestos del archivo **"Precios de repuestos 18.11.2026
 | `cat.js` | Clasificación por rubro, detección de equipo compatible y textos de información por rubro |
 | `data.json` | Los 2.175 productos: `d` descripción, `c` código, `p` precio USD |
 | `config.js` | Conexión a Supabase |
+| `es.json` | Traducción al español del nombre de cada repuesto (por código); se muestra al lado del título en la ficha y sirve para buscar |
 
 ## Cómo se guardan los cambios (Supabase)
 
