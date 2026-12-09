@@ -57,6 +57,7 @@ Botón **Configurar** (usuarios con sesión):
 - **Modo edición** (editores) y **Exportar CSV**. Con el modo edición activo aparece en la barra el botón **Terminar edición**.
 - **Recargo sobre el precio de lista (%)** e **IVA (%)**: valen para todos; solo editores y administradores los cambian.
 - **Actualizar precios de lista** (editores): aumento o baja en % por rubro, por equipo y/o por texto en el código o nombre (o a todos). Muestra cuántos repuestos cambian y un ejemplo antes de aplicar; cada cambio queda en el historial y el último se puede **deshacer** (tabla `ajustes_precio`).
+- **Descuento** (de cada usuario, apagado por defecto): al activarlo con un %, la lista, la ficha y favoritos muestran además el precio final con ese descuento, y los presupuestos nuevos lo aplican a los repuestos (se puede cambiar o poner en 0 en cada presupuesto). Sale en la copia y en el PDF.
 - **Valor hora de mano de obra** (pesos o USD): es de cada usuario y se usa en sus presupuestos nuevos.
 
 En la lista se ve solo el **precio final** (lista + recargo), marcado **+ IVA**. El precio de lista aparece únicamente en Modo edición. En cada presupuesto se tilda **Agregar IVA** si corresponde.
